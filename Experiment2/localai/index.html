@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拾页 Folio · 本地检索</title>
+<style>
+:root {
+  --ink:#1e3040; --teal:#10625a; --orange:#b54b21; --muted:#607078;
+  --line:#dedfd9; --bg:#f9f8f4; --focus:#29887d;
+  font:15px/1.6 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink); background:var(--bg); color-scheme:light;
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p,figure {margin:0}
+button,input,select {font:inherit; color:inherit; border:none; padding:0; background:none}
+a {color:inherit; text-decoration:none}
+button,a,select {cursor:pointer}
+button:disabled {cursor:wait}
+button:hover,a:hover {color:var(--teal)}
+button, a, input, select {touch-action:manipulation; -webkit-tap-highlight-color:transparent}
+:focus-visible {outline:3px solid var(--focus); outline-offset:3px}
+[hidden] {display:none!important}
+svg {display:block; flex:none}
+.icon {width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7;
+       stroke-linecap:round; stroke-linejoin:round; vertical-align:middle}
+.row {display:flex; align-items:center; gap:8px}
+.wrap {width:min(1060px,89%); margin:auto}
+header {border-bottom:1px solid var(--line)}
+header>.wrap {height:76px; justify-content:space-between}
+.brand {gap:11px; font-weight:700; font-size:23px; letter-spacing:.1em}
+.brand em {font:italic 24px Georgia,serif; color:var(--teal); letter-spacing:-.03em}
+.library {gap:24px; color:var(--muted); font-size:14px}
+.library b {color:var(--ink); font-weight:600; font-size:16px; font-variant-numeric:tabular-nums}
+.guide {color:var(--teal); padding-left:22px; border-left:1px solid #c9cfca; font-weight:600}
+.guide:hover,.link:hover {text-decoration:underline; text-underline-offset:4px}
+main {padding:34px 0 56px}
+#intro {justify-content:space-between; margin:13px 0 28px}
+h1 {font-size:clamp(29px,3.5vw,45px); letter-spacing:.025em; margin:6px 0}
+#intro p {color:var(--muted); font-size:16px; max-width:38em}
+.eyebrow {letter-spacing:.19em; color:var(--teal); font-size:12px; font-weight:650}
+.eyebrow:before {content:""; width:24px; height:2px; background:var(--orange)}
+.illustration {width:30%; max-width:292px; height:auto}
+.tabs {gap:32px; margin-bottom:17px}
+.tabs button {font-weight:600; color:var(--muted); font-size:18px; padding:0 1px 8px; position:relative}
+.tabs .icon {width:21px; height:21px}
+.tabs button[aria-pressed=true],.tabs button:hover {color:var(--teal)}
+.tabs button[aria-pressed=true]:after {
+  content:""; position:absolute; bottom:0; left:0; right:0; height:3px; border-radius:3px; background:currentColor;
+}
+form {
+  padding:8px 8px 8px 20px; border:1px solid #a5bab4; background:white; border-radius:12px;
+  box-shadow:0 3px 8px #25342408,0 8px 24px #25342405;
+}
+form:focus-within {border-color:var(--focus); box-shadow:0 0 0 3px #29766916}
+form>.icon {width:23px; height:23px; color:var(--teal)}
+input {flex:1; min-width:0; outline:none!important; font-size:17px; padding:6px}
+input::placeholder {color:#808b8e}
+#clear,.close {color:var(--muted); padding:6px; border-radius:50%}
+#clear:hover,.close:hover {background:#f1f3f1}
+.limit {position:relative; border-left:1px solid var(--line); color:var(--muted); gap:0; margin-right:5px}
+.limit .icon {position:absolute; right:8px; pointer-events:none; width:15px}
+select {appearance:none; padding:1px 31px 1px 17px; font-size:14px}
+.primary {background:var(--teal); color:white; padding:11px 23px; border-radius:7px; font-weight:600; gap:10px}
+.primary:hover,.primary:focus {background:#094e47; color:white}
+.primary .icon {opacity:.85; width:16px}
+#examples {gap:10px; flex-wrap:wrap; margin-top:24px; font-size:14px; color:var(--muted)}
+#examples button {padding:6px 14px; border:1px solid var(--line); border-radius:22px; color:#425a61; background:#ffffff6b}
+#examples button:hover {border-color:#96b6b0; color:var(--teal); background:#edf3f0}
+#caption {margin-top:35px; justify-content:space-between; border-bottom:1px solid #cfd4ce; padding-bottom:12px}
+#caption h2 {font-size:17px; font-weight:650}
+#caption small {color:var(--muted); font-size:13px; gap:5px}
+#caption .icon {width:16px}
+#count {font:600 14px "Segoe UI",sans-serif; margin-left:9px; color:var(--teal); font-variant-numeric:tabular-nums}
+.paper {display:grid; grid-template-columns:38px minmax(0,1fr); gap:12px; border-bottom:1px solid var(--line); padding:22px 0 20px}
+.rank,.score {font:14px/1.6 Consolas,monospace; font-variant-numeric:tabular-nums}
+.rank {color:var(--teal); font-size:18px; padding-top:1px}
+.heading {display:flex; align-items:baseline; gap:20px; justify-content:space-between}
+.heading h3 {font-size:20px; font-weight:650; line-height:1.38; overflow-wrap:anywhere}
+.heading .icon {display:inline-block; width:17px; height:17px; margin-left:6px; color:var(--teal); vertical-align:-1px}
+.score {color:var(--teal); white-space:nowrap; font-size:14px}
+.meta {flex-wrap:wrap; color:var(--muted); font-size:13px; margin:6px 0 10px; gap:13px}
+.page {color:var(--orange); font-weight:600; gap:4px}
+.page .icon,.meta .icon {width:15px; height:15px}
+.path {gap:5px; overflow-wrap:anywhere}
+.excerpt {color:#465763; font-size:15px; line-height:1.62; max-width:930px; overflow-wrap:anywhere; white-space:pre-line}
+.clamp {display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.expand {color:var(--teal); font-size:13px; margin-top:6px; gap:3px}
+.expand .icon {width:15px}
+.expand[aria-expanded=true] .icon {transform:rotate(180deg)}
+.photos {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:22px 18px; margin-top:20px}
+.photo {text-align:left; border-radius:9px}
+.photo figure {overflow:hidden; border-radius:9px; background:#e4e6df; position:relative; aspect-ratio:4/3}
+.photo img {object-fit:cover; width:100%; height:100%; display:block; transition:transform .22s}
+.photo:hover img {transform:scale(1.04)}
+.photo .rank {position:absolute; top:10px; left:10px; background:#13252dd9; color:white;
+              padding:1px 7px; font-size:12px; border-radius:4px}
+.photo .row {justify-content:space-between; margin-top:7px; font-size:14px}
+.photo .score {font-size:13px}
+.name {overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+#notice {color:var(--muted); text-align:center; padding:48px 0; overflow-wrap:anywhere}
+#notice.busy:before {content:""; display:inline-block; vertical-align:-3px; width:16px; height:16px; margin-right:10px;
+  border:2px solid #d6e2dc; border-top-color:var(--teal); border-radius:50%; animation:spin .85s linear infinite}
+@keyframes spin {to {transform:rotate(360deg)}}
+dialog {background:var(--bg); color:var(--ink); border:none; border-radius:14px; padding:26px;
+        width:min(580px,92vw); box-shadow:0 12px 44px #11212430}
+dialog::backdrop {background:#0e2429a6}
+dialog>.row {justify-content:space-between}
+dialog h2 {font-size:21px; overflow-wrap:anywhere}
+dialog p {margin-top:15px; color:var(--muted); font-size:14px}
+dialog code {display:block; margin-top:6px; background:#e7efeb; color:#104c44; border-radius:5px;
+             font:14px/1.6 Consolas,monospace; overflow-wrap:anywhere; padding:9px 12px}
+#preview {width:min(880px,94vw)}
+#full {width:100%; max-height:60vh; object-fit:contain; margin:17px auto; display:block; border-radius:6px}
+#imagePath {overflow-wrap:anywhere; margin:0; font-size:13px}
+#preview a {flex:none; color:var(--teal); font-size:14px; font-weight:600}
+body:has(dialog[open]) {overflow:hidden}
+@media(max-width:940px) {
+  .wrap {width:92%}
+  .photos {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #intro p {font-size:14px}
+}
+@media(max-width:680px) {
+  header>.wrap {height:64px}
+  .brand {font-size:19px; gap:6px}
+  .brand em {font-size:20px}
+  .brand>svg {width:29px}
+  .library {gap:10px; font-size:12px}
+  .library b {font-size:13px}
+  .library .row {gap:4px}
+  .guide {padding-left:8px; border:0}
+  .library .icon {display:none}
+  main {padding:24px 0}
+  #intro {margin:12px 0 34px}
+  #intro p {max-width:24em; font-size:14px}
+  .illustration {display:none}
+  .tabs {gap:23px; margin-bottom:12px}
+  .tabs button {font-size:16px}
+  .tabs .icon {width:18px}
+  form.row {padding:6px 6px 6px 10px; gap:3px}
+  form>.icon {display:none}
+  .primary {padding:10px 15px; font-size:14px; flex:none}
+  .primary .icon {display:none}
+  select {font-size:12px; padding:3px 16px 3px 6px}
+  .limit .icon {right:0; width:12px}
+  input {font-size:16px; padding:6px 1px}
+  #clear {padding:2px}
+  #examples {align-items:flex-start; flex-direction:column; gap:8px}
+  #caption {margin-top:25px; padding-bottom:8px}
+  #caption h2 {font-size:15px}
+  .paper {display:block; padding:18px 0}
+  .paper .rank {display:none}
+  .heading {gap:9px}
+  .heading h3 {font-size:17px}
+  .meta {margin:8px 0; gap:7px}
+  .excerpt {font-size:14px}
+  .clamp {-webkit-line-clamp:3}
+  .photos {grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 10px; margin-top:15px}
+  .photo .row,.photo .score {font-size:12px; gap:4px}
+  .photo .rank {font-size:10px; top:6px; left:6px}
+  dialog {padding:16px}
+  dialog h2 {font-size:17px}
+}
+@media(max-width:415px) {.brand em {display:none} .library {gap:6px} .guide {padding-left:3px}}
+@media(prefers-reduced-motion:reduce) {* {animation:none!important; transition:none!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-2v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2v15"/></symbol>
+  <symbol id="landscape" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.7"/><path d="m3 18 5-5 3.5 3.5L17 10l4 5"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="sheet" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5ZM14 3v5h5M9 12h6M9 16h5"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v12H3ZM3 10h18"/></symbol>
+</svg>
+<header>
+  <div class="wrap row">
+    <a class="brand row" href="/" aria-label="拾页首页">
+      <svg width="38" height="40" viewBox="0 0 38 40" aria-hidden="true">
+        <path fill="#1e3040" d="M2 7 16 12v25L2 32z"/>
+        <path fill="#10625a" d="m19 12 15-6v25l-15 6z"/>
+        <path fill="#d36b3d" d="M7 1 17 6v4L7 6z"/>
+        <path stroke="#f9f8f4" stroke-width="1.6" d="m23 16 8-3m-8 8 6-2.2"/>
+      </svg>
+      拾页 <em>Folio</em>
+    </a>
+    <div class="library row">
+      <span class="row"><svg class="icon" aria-hidden="true"><use href="#book"/></svg><b id="papers">—</b> 篇论文</span>
+      <span class="row"><svg class="icon" aria-hidden="true"><use href="#landscape"/></svg><b id="images">—</b> 张图片</span>
+      <button class="guide row" id="guide"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg>导入指南</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="intro" class="row">
+    <div>
+      <div class="eyebrow row">LOCAL LIBRARY</div>
+      <h1>搜索本地资料</h1>
+      <p>用中文或英文检索论文原文，也可以按描述找图。</p>
+    </div>
+    <svg class="illustration" viewBox="0 0 292 158" aria-hidden="true">
+      <defs><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+        <path stroke="#10625a" stroke-width="1.2" d="M1 0v4"/>
+      </pattern></defs>
+      <ellipse cx="150" cy="139" rx="130" ry="9" fill="#e4e9e1"/>
+      <path fill="none" stroke="#93b4aa" stroke-dasharray="3 5" d="M48 134a106 106 0 0 1 212-2"/>
+      <g transform="translate(147 45) rotate(-9)">
+        <rect x="-6" y="-6" width="116" height="79" rx="2" fill="#fffef8" stroke="#1e3040" stroke-width="1.6"/>
+        <path fill="#e2ece5" d="M0 0h104v67H0z"/>
+        <circle cx="73" cy="18" r="10" fill="#d96b39"/>
+        <path fill="url(#hatch)" stroke="#10625a" d="m0 49 37-32 58 50H0z"/>
+        <path fill="#10625a" d="m26 67 51-35 27 20v15z"/>
+      </g>
+      <g stroke="#1e3040" stroke-width="1.7" stroke-linejoin="round">
+        <path fill="#10625a" d="M20 66h200v71h-87l-3 4h-17l-4-4H20z"/>
+        <path fill="#fffdf5" d="M26 56q63-6 95 20 30-26 93-20v75q-48-2-93 6-42-8-95-6z"/>
+        <path fill="#fffdf5" d="M34 48q46-7 87 28 28-30 85-28v78q-49-2-85 11-42-14-87-11z"/>
+        <path fill="#fffdf5" d="M42 38q49 0 79 38v61q-36-21-79-18z"/>
+        <path fill="#fffdf5" d="M121 76q28-35 76-38v81q-37-3-76 18z"/>
+      </g>
+      <g fill="none" stroke="#69958d" stroke-width="1.4">
+        <path d="M53 59q30 3 54 23M53 70q30 3 54 21M53 81q30 3 54 19M53 92q21 3 35 9"/>
+        <path d="M134 82q23-21 51-23m-51 32q22-18 51-21m-51 30q22-15 51-19m-51 28q14-9 32-13"/>
+      </g>
+      <path fill="#d86b39" d="M160 48q8-4 17-6v33l-9-4-8 10z"/>
+    </svg>
+  </section>
+  <div class="tabs row" role="group" aria-label="选择搜索范围">
+    <button class="row" data-kind="paper" aria-pressed="true">
+      <svg class="icon" aria-hidden="true"><use href="#book"/></svg>论文检索
+    </button>
+    <button class="row" data-kind="image" aria-pressed="false">
+      <svg class="icon" aria-hidden="true"><use href="#landscape"/></svg>以文搜图
+    </button>
+  </div>
+  <form class="row" role="search">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+    <input id="q" required aria-label="搜索内容" autocomplete="off" enterkeyhint="search">
+    <button type="button" id="clear" hidden aria-label="清空搜索"><svg class="icon"><use href="#cross"/></svg></button>
+    <label class="limit row">
+      <select id="limit" aria-label="最多返回条数"></select>
+      <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+    </label>
+    <button class="primary row" type="submit">
+      搜索<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v8a2 2 0 0 1-2 2H4m5-5-5 5 5 5"/></svg>
+    </button>
+  </form>
+  <div id="examples" class="row"></div>
+  <div id="notice" role="status" hidden></div>
+  <div id="caption" class="row" hidden>
+    <h2><span id="category"></span><span id="count"></span></h2>
+    <small class="row"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11M4 12h8M4 18h5M19 5v14m-4-4 4 4 4-4"/></svg>按相关度排序</small>
+  </div>
+  <section id="results" aria-label="搜索结果" aria-live="polite"></section>
+</main>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="row">
+    <h2 id="helpTitle">导入本地资料</h2>
+    <button class="close" aria-label="关闭"><svg class="icon"><use href="#cross"/></svg></button>
+  </div>
+  <p>在 Experiment2 目录打开另一个终端，启用同一 Python 环境。将引号中的路径替换为你的文件夹路径。</p>
+  <p>为 PDF 论文建立索引</p>
+  <code>python main.py index_papers "data/papers"</code>
+  <p>为图片建立索引</p>
+  <code>python main.py index_images "data/coco128/images/train2017"</code>
+  <p>命令执行完成后，刷新本页即可检索。</p>
+</dialog>
+<dialog id="preview" aria-labelledby="imageTitle">
+  <div class="row">
+    <h2 id="imageTitle"></h2>
+    <button class="close" aria-label="关闭"><svg class="icon"><use href="#cross"/></svg></button>
+  </div>
+  <img id="full" alt="">
+  <div class="row">
+    <p id="imagePath"></p>
+    <a id="openImage" class="row link" target="_blank" rel="noopener">打开原图<svg class="icon"><use href="#arrow"/></svg></a>
+  </div>
+</dialog>
+<script>
+"use strict";
+const $ = selector => document.querySelector(selector);
+const input = $("#q"), limit = $("#limit"), results = $("#results");
+const kinds = {
+  paper: {title:"相关论文", hint:"输入研究问题或论文主题", size:5,
+          examples:["Transformer 的核心架构是什么？", "强化学习如何玩 Atari 游戏？", "Image recognition with residual networks"]},
+  image: {title:"相关图片", hint:"描述你想找的画面", size:8,
+          examples:["野生动物", "城市街道上行驶的公交车", "A city street with traffic lights"]}
+};
+let kind, pending;
+const searches = {paper:"", image:""};
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+}
+function icon(id) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg"), use = document.createElementNS(ns, "use");
+  svg.setAttribute("class", "icon");
+  svg.setAttribute("aria-hidden", "true");
+  use.setAttribute("href", "#" + id);
+  svg.append(use);
+  return svg;
+}
+function original(row, cls, label) {
+  const link = el("a", cls, label);
+  link.href = "/file/" + Number(row.id) + (row.page ? "#page=" + Number(row.page) : "");
+  link.target = "_blank";
+  link.rel = "noopener";
+  return link;
+}
+function score(row) {
+  const value = el("span", "score", Number(row.score).toFixed(3));
+  value.title = kind === "paper" ? "综合排序分数" : "图文余弦相似度";
+  value.setAttribute("aria-label", value.title + " " + value.textContent);
+  return value;
+}
+function rank(i) {
+  return el("span", "rank", String(i + 1).padStart(2,"0"));
+}
+function paper(row, i) {
+  const article = el("article", "paper"), body = el("div"), head = el("div", "heading");
+  const title = el("h3"), link = original(row, "link", row.title || row.path);
+  link.append(icon("arrow"));
+  title.append(link);
+  head.append(title, score(row));
+  const meta = el("div", "meta row"), path = el("span", "path row", row.path);
+  path.prepend(icon("folder"));
+  if (row.page) {
+    const page = original(row, "page row link", "第 " + row.page + " 页");
+    page.prepend(icon("sheet"));
+    meta.append(page);
+  }
+  meta.append(path);
+  const text = el("p", "excerpt clamp", row.text);
+  const more = el("button", "expand row");
+  function expand(open) {
+    more.setAttribute("aria-expanded", String(open));
+    more.replaceChildren(open ? "收起片段" : "展开片段", icon("down"));
+    text.classList.toggle("clamp", !open);
+  }
+  expand(false);
+  more.onclick = () => expand(text.classList.contains("clamp"));
+  body.append(head, meta, text, more);
+  article.append(rank(i), body);
+  return article;
+}
+function fitExcerpts() {
+  for (const text of results.querySelectorAll(".excerpt.clamp")) {
+    text.nextElementSibling.hidden = text.scrollHeight <= text.clientHeight + 1;
+  }
+}
+window.addEventListener("resize", fitExcerpts);
+
+function photo(row, i) {
+  const label = row.path.split(/[\\/]/).pop() || row.title;
+  const button = el("button", "photo"), frame = el("figure"), img = el("img");
+  button.title = row.path;
+  img.alt = "";
+  img.src = "/thumb/" + Number(row.id);
+  img.onerror = () => {img.alt = "缩略图不可用";};
+  frame.append(img, rank(i));
+  const caption = el("span", "row");
+  caption.append(el("span", "name", label), score(row));
+  button.append(frame, caption);
+  button.onclick = () => {
+    $("#imageTitle").textContent = label;
+    $("#imagePath").textContent = row.path;
+    $("#full").alt = label;
+    $("#full").src = $("#openImage").href = "/file/" + Number(row.id);
+    $("#preview").showModal();
+  };
+  return button;
+}
+
+async function get(url, signal) {
+  const response = await fetch(url, {signal, cache:"no-store"});
+  const data = await response.json();
+  if (!response.ok || data.error) throw new Error(data.error || "请求失败，请检查本地服务。");
+  return data;
+}
+function notice(message, busy=false) {
+  $("#notice").hidden = !message;
+  $("#notice").classList.toggle("busy", busy);
+  $("#notice").textContent = message;
+}
+async function refreshStats() {
+  try {
+    const stats = await get("/api/stats");
+    $("#papers").textContent = stats.papers;
+    $("#images").textContent = stats.images;
+  } catch {
+    $("#papers").textContent = $("#images").textContent = "—";
+  }
+}
+async function render(mode, query="", size=kinds[mode].size, push=true) {
+  pending?.abort();
+  kind = mode;
+  const config = kinds[kind];
+  searches[kind] = query;
+  if (push) {
+    const params = new URLSearchParams({kind});
+    if (query) {params.set("q", query); params.set("limit", size);}
+    history.pushState(null, "", "?" + params);
+  }
+  document.title = (query || "本地检索") + " · 拾页 Folio";
+  for (const tab of document.querySelectorAll("[data-kind]")) {
+    tab.setAttribute("aria-pressed", String(tab.dataset.kind === kind));
+  }
+  input.placeholder = config.hint;
+  input.value = query;
+  input.setSelectionRange(0, 0);
+  $("#clear").hidden = !query;
+  limit.replaceChildren();
+  const sizes = Array.from(new Set([3,5,8,12,20,Number(size)])).sort((a,b) => a-b);
+  for (const n of sizes) limit.add(new Option("前 " + n + " 条", n, false, n === Number(size)));
+  $("#caption").hidden = true;
+  $("#examples").hidden = $("#intro").hidden = Boolean(query);
+  results.replaceChildren();
+  results.classList.toggle("photos", kind === "image");
+  notice("");
+  if (!query) {
+    $("#examples").replaceChildren("试试搜索");
+    for (const prompt of config.examples) {
+      const example = el("button", "", prompt);
+      example.onclick = () => render(kind, prompt, limit.value);
+      $("#examples").append(example);
+    }
+    return;
+  }
+  const request = pending = new AbortController();
+  notice("正在检索本地资料，首次加载模型可能需要一些时间…", true);
+  try {
+    const params = new URLSearchParams({kind, q:query, limit:size});
+    const data = await get("/api/search?" + params, request.signal);
+    if (request.signal.aborted) return;
+    if (!data.results.length) {
+      notice("没有找到相关资料，请检查导入状态或换个描述再试。");
+      return;
+    }
+    notice("");
+    $("#category").textContent = config.title;
+    $("#count").textContent = String(data.results.length).padStart(2, "0");
+    $("#caption").hidden = false;
+    results.replaceChildren(...data.results.map(kind === "paper" ? paper : photo));
+    fitExcerpts();
+  } catch (error) {
+    if (!request.signal.aborted) notice(error.message || "检索失败，请检查本地服务。");
+  }
+}
+function fromLocation() {
+  const params = new URLSearchParams(location.search);
+  const mode = params.get("kind") === "image" ? "image" : "paper";
+  const n = Number(params.get("limit"));
+  render(mode, (params.get("q") || "").trim(),
+         Number.isInteger(n) && n > 0 && n <= 100 ? n : kinds[mode].size, false);
+}
+for (const tab of document.querySelectorAll("[data-kind]")) {
+  tab.onclick = () => {
+    const next = tab.dataset.kind;
+    if (next !== kind) render(next, searches[next]);
+    if (!input.value) input.focus();
+  };
+}
+$("form").onsubmit = event => {
+  event.preventDefault();
+  const q = input.value.trim();
+  if (q) render(kind, q, limit.value);
+  else input.focus();
+};
+input.oninput = () => {$("#clear").hidden = !input.value;};
+$("#clear").onclick = () => {render(kind); input.focus();};
+limit.onchange = () => {
+  if (input.value.trim()) render(kind, input.value.trim(), limit.value);
+};
+$("#guide").onclick = () => $("#help").showModal();
+for (const dialog of document.querySelectorAll("dialog")) {
+  dialog.querySelector(".close").onclick = () => dialog.close();
+  dialog.onclick = e => {
+    const box = dialog.getBoundingClientRect();
+    if (e.target === dialog && (e.clientX < box.left || e.clientX > box.right ||
+        e.clientY < box.top || e.clientY > box.bottom)) dialog.close();
+  };
+}
+window.addEventListener("popstate", fromLocation);
+refreshStats();
+fromLocation();
+</script>
+</body>
+</html>

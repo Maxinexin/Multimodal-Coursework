@@ -1,0 +1,2 @@
+# Root main.py delegates to Experiment2. For full OpenCLIP inference, see Experiment1/.
+-r Experiment2/requirements.txt
